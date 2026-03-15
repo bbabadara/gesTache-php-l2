@@ -1,35 +1,55 @@
 <?php 
-define("WEBROOT","localhost:8000/");
+define("WEBROOT","http://localhost:8000/");
 require_once('data.php');
- ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GEstion des taches</title>
-</head>
-<body>
-    <div>
-        <a href="<?=WEBROOT?>?page=liste"> liste</a>
-        <a href="<?=WEBROOT?>?page=ajout"> Ajout</a>
-    </div>
-    <?php
-    $page=$_REQUEST['page']??'liste';
-    if ($page=='liste') {
-        require_once('liste.php');
-    } elseif ($page=='ajout') {
-        require_once('ajout.php');
-    } elseif ($page=='detail') {
-        require_once('details.php');
-    }elseif ($page=='supprimer') {
-        echo "supprimer";
-    }elseif ($page=='terminer') {
-                echo "terminer";
+require_once('head.php');
+require_once('fonction.php');  // N'OUBLIEZ PAS D'INCLURE LE FICHIER DES FONCTIONS !
+?>
 
-    } else {
-        echo "page introuvable";
+<?php
+$page = $_REQUEST['page'] ?? 'liste';
+
+if ($page == 'liste') {
+    require_once('liste.php');
+} elseif ($page == 'ajout') {
+    require_once('ajout.php');
+} elseif ($page == 'detail') {
+    require_once('details.php');
+} elseif ($page == 'supprimer') {
+    if(isset($_GET['id']) && !empty($_GET['id'])) {
+        $id = (int)$_GET['id'];
+        
+        $resultat = supprimerTache($id);
+        if($resultat) {
+            header('Location: ' . WEBROOT . '?page=liste&success=supprime');
+            exit;
+        } else {
+            header('Location: ' . WEBROOT . '?page=liste&error=tache_non_trouvee');
+            exit;
+        }
+    }else {
+        header('Location: ' . WEBROOT . '?page=liste&error=id_manquant');
+        exit;
     }
-    ?>
+} elseif ($page == 'terminer') {
+    
+    if(isset($_GET['id']) && !empty($_GET['id'])) {
+        $id = (int)$_GET['id'];
+        
+        $resultat = terminerTache($id);
+        if($resultat) {
+            header('Location: ' . WEBROOT . '?page=liste&success=termine');
+            exit;
+        } else {
+            header('Location: ' . WEBROOT . '?page=liste&error=tache_non_trouvee');
+            exit;
+        }
+    } else {
+        header('Location: ' . WEBROOT . '?page=liste&error=id_manquant');
+        exit;
+    }
+} else {
+    echo "page introuvable";
+}
+?>
 </body>
 </html>
